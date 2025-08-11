@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مكتبة الونشريس</title>
+<style>
+body {
+font-family: Arial, sans-serif;
+margin: 0;
+direction: rtl;
+background: #f0f2f5;
+}
+header {
+background: #1877f2;
+color: white;
+padding: 14px;
+font-size: 20px;
+text-align: center;
+font-weight: bold;
+}
+.container {
+max-width: 600px;
+margin: auto;
+padding: 16px;
+}
+.card {
+background: white;
+border-radius: 8px;
+padding: 16px;
+margin-bottom: 16px;
+box-shadow: 0 2px 4px rgba(0,0,0,.1);
+}
+button {
+padding: 10px 16px;
+border: none;
+border-radius: 6px;
+cursor: pointer;
+font-weight: bold;
+}
+.btn-primary {
+background: #1877f2;
+color: white;
+}
+.btn-secondary {
+background: #e4e6eb;
+color: #050505;
+}
+table {
+width: 100%;
+border-collapse: collapse;
+margin-top: 12px;
+}
+th, td {
+padding: 8px;
+border-bottom: 1px solid #ddd;
+text-align: center;
+}
+.check-btn {
+cursor: pointer;
+font-size: 18px;
+}
+input[type="number"], input[type="text"] {
+padding: 6px;
+border: 1px solid #ccc;
+border-radius: 4px;
+width: 60px;
+}
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<header id="page-title">مكتبة الونشريس</header>
+
+<div class="container">
+
+<!-- الصفحة الرئيسية -->
+<div id="home-page" class="card">
+<h3>مرحباً بك في مكتبة الونشريس</h3>
+<p>اختر طريقة الدخول:</p>
+<button class="btn-primary" onclick="goCustomer()">استمرار كزبون</button>
+<button class="btn-secondary" onclick="showAdminLogin()">تسجيل دخول الأدمن</button>
+</div>
+
+<!-- تسجيل دخول الأدمن -->
+<div id="admin-login" class="card hidden">
+<h3>تسجيل دخول الأدمن</h3>
+<label>رقم الهاتف:</label>
+<input type="text" id="admin-phone"><br><br>
+<label>كلمة السر:</label>
+<input type="password" id="admin-pass"><br><br>
+<button class="btn-primary" onclick="loginAdmin()">دخول</button>
+<button class="btn-secondary" onclick="backHome()">رجوع</button>
+</div>
+
+<!-- صفحة الزبون -->
+<div id="customer-page" class="card hidden">
+<h3>وثيقة إلكترونية - مكتبة الونشريس</h3>
+<label>الاسم:</label>
+<input type="text" id="cust-name" placeholder="الاسم واللقب"><br><br>
+<table>
+<thead>
+<tr>
+<th>المنتج</th>
+<th>Ref</th>
+<th>الكمية</th>
+<th>سعر الوحدة</th>
+<th>اختيار</th>
+</tr>
+</thead>
+<tbody id="cust-table"></tbody>
+</table>
+<br>
+<button class="btn-primary" onclick="sendSelection()">إرسال المشتريات</button>
+<button class="btn-secondary" onclick="backHome()">رجوع</button>
+</div>
+
+<!-- صفحة الأدمن -->
+<div id="admin-page" class="card hidden">
+<h3>إدارة المنتجات</h3>
+<table>
+<thead>
+<tr>
+<th>المنتج</th>
+<th>Ref</th>
+<th>الكمية</th>
+<th>سعر الوحدة</th>
+<th>حذف</th>
+</tr>
+</thead>
+<tbody id="admin-table"></tbody>
+</table>
+<h4>إضافة منتج جديد</h4>
+<input type="text" id="new-name" placeholder="اسم المنتج">
+<input type="text" id="new-ref" placeholder="Ref">
+<input type="number" id="new-qty" placeholder="الكمية">
+<input type="number" id="new-price" placeholder="السعر">
+<button class="btn-primary" onclick="addProduct()">إضافة</button>
+<br><br>
+<button class="btn-secondary" onclick="backHome()">رجوع</button>
+</div>
+
+</div>
+
+<script>
+let ADMIN_PHONE = "0666874437";
+let ADMIN_PASS = "maktaba20192019";
+
+let products = JSON.parse(localStorage.getItem("maktaba_products") || "[]");
+if(products.length === 0){
+products = [
+{name:"كتاب: أساسيات البرمجة", ref:"BK001", qty:1, price:4500},
+{name:"دفتر ملاحظات A4", ref:"NT002", qty:10, price:1500},
+{name:"قلم حبر أزرق", ref:"PN003", qty:50, price:300},
+{name:"معجون الغراء", ref:"GL004", qty:20, price:1200},
+{name:"حقيبة ظهر مدرسية", ref:"BG005", qty:5, price:22000}
+];
+localStorage.setItem("maktaba_products", JSON.stringify(products));
+}
+
+function saveProducts(){
+localStorage.setItem("maktaba_products", JSON.stringify(products));
+}
+
+function backHome(){
+document.querySelectorAll(".card").forEach(c=>c.classList.add("hidden"));
+document.getElementById("home-page").classList.remove("hidden");
+document.getElementById("page-title").innerText = "مكتبة الونشريس";
+}
+
+function goCustomer(){
+document.querySelectorAll(".card").forEach(c=>c.classList.add("hidden"));
+document.getElementById("customer-page").classList.remove("hidden");
+document.getElementById("page-title").innerText = "صفحة الزبون";
+renderCustomerTable();
+}
+
+function showAdminLogin(){
+document.querySelectorAll(".card").forEach(c=>c.classList.add("hidden"));
+document.getElementById("admin-login").classList.remove("hidden");
+document.getElementById("page-title").innerText = "تسجيل الأدمن";
+}
+
+function loginAdmin(){
+let phone = document.getElementById("admin-phone").value.trim();
+let pass = document.getElementById("admin-pass").value.trim();
+if(phone === ADMIN_PHONE && pass === ADMIN_PASS){
+document.querySelectorAll(".card").forEach(c=>c.classList.add("hidden"));
+document.getElementById("admin-page").classList.remove("hidden");
+document.getElementById("page-title").innerText = "صفحة الأدمن";
+renderAdminTable();
+} else {
+alert("بيانات خاطئة");
+}
+}
+
+function renderCustomerTable(){
+let tbody = document.getElementById("cust-table");
+tbody.innerHTML = "";
+products.forEach((p, i)=>{
+tbody.innerHTML += `
+<tr>
+<td>${p.name}</td>
+<td>${p.ref}</td>
+<td><input type="number" value="${p.qty}" min="1" onchange="products[${i}].qty=this.value;saveProducts();"></td>
+<td>${p.price}</td>
+<td class="check-btn" onclick="toggleSelect(${i}, this)">⬜</td>
+</tr>
+`;
+});
+}
+
+let selectedProducts = [];
+
+function toggleSelect(index, el){
+let ref = products[index].ref;
+if(selectedProducts.includes(ref)){
+selectedProducts = selectedProducts.filter(r=>r!==ref);
+el.innerText = "⬜";
+} else {
+selectedProducts.push(ref);
+el.innerText = "✅";
+}
+}
+
+function sendSelection(){
+let name = document.getElementById("cust-name").value.trim();
+if(!name){ alert("الرجاء إدخال الاسم واللقب"); return; }
+let items = products.filter(p=>selectedProducts.includes(p.ref));
+if(items.length===0){ alert("لم تختر أي منتج"); return; }
+let body = `اسم الزبون: ${name}%0Aالمشتريات:%0A`;
+items.forEach(p=>{
+body += `${p.name} | الكمية: ${p.qty} | السعر: ${p.price}%0A`;
+});
+window.location.href = `mailto:?subject=طلبية مكتبة الونشريس&body=${body}`;
+}
+
+function renderAdminTable(){
+let tbody = document.getElementById("admin-table");
+tbody.innerHTML = "";
+products.forEach((p, i)=>{
+tbody.innerHTML += `
+<tr>
+<td contenteditable="true" oninput="products[${i}].name=this.innerText;saveProducts();">${p.name}</td>
+<td contenteditable="true" oninput="products[${i}].ref=this.innerText;saveProducts();">${p.ref}</td>
+<td contenteditable="true" oninput="products[${i}].qty=this.innerText;saveProducts();">${p.qty}</td>
+<td contenteditable="true" oninput="products[${i}].price=this.innerText;saveProducts();">${p.price}</td>
+<td><button onclick="deleteProduct(${i})">🗑️</button></td>
+</tr>
+`;
+});
+}
+
+function deleteProduct(i){
+products.splice(i,1);
+saveProducts();
+renderAdminTable();
+}
+
+function addProduct(){
+let n = document.getElementById("new-name").value.trim();
+let r = document.getElementById("new-ref").value.trim();
+let q = parseInt(document.getElementById("new-qty").value);
+let pr = parseInt(document.getElementById("new-price").value);
+if(!n || !r || !q || !pr){ alert("أكمل كل الحقول"); return; }
+products.push({name:n, ref:r, qty:q, price:pr});
+saveProducts();
+renderAdminTable();
+document.getElementById("new-name").value="";
+document.getElementById("new-ref").value="";
+document.getElementById("new-qty").value="";
+document.getElementById("new-price").value="";
+}
+</script>
+
+</body>
+</html>
